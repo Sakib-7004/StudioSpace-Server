@@ -4,6 +4,7 @@ import jwt from "jsonwebtoken";
 import { ObjectId } from "mongodb";
 import { toNodeHandler, fromNodeHeaders } from "better-auth/node";
 import { auth, db } from "./auth.js";
+import { auth, db, connectDB } from "./auth.js";
 
 const app = express();
 const studios = db.collection("studios");
@@ -170,3 +171,17 @@ app.use((err, req, res, next) => {
 });
 
 app.listen(process.env.PORT || 5000, () => console.log("Server started"));
+
+
+const PORT = process.env.PORT || 5000;
+
+connectDB()
+  .then(() => {
+    app.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
+    });
+  })
+  .catch((error) => {
+    console.error("Server startup failed:", error);
+    process.exit(1);
+  });
