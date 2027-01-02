@@ -28,7 +28,7 @@ app.use(cookieParser());
 const cookieOptions={
   httpOnly:true,
   sameSite:"none",
-  secure: true,
+  secure:true,
 };
 app.post("/api/jwt",async(req,res)=>{
   const session=await auth.api.getSession({
