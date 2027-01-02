@@ -5,6 +5,9 @@ import {ObjectId} from "mongodb";
 import {toNodeHandler,fromNodeHeaders} from "better-auth/node";
 import {auth,db,connectDB} from "./auth.js";
 
+if(!process.env.JWT_SECRET){
+  throw new Error("JWT_SECRET is not configured");
+}
 const app=express();
 const studios=db.collection("studios");
 const bookings=db.collection("bookings");
@@ -24,8 +27,8 @@ app.use(express.json());
 app.use(cookieParser());
 const cookieOptions={
   httpOnly:true,
-  sameSite:"lax",
-  secure: process.env.CLIENT_URL?.startsWith("https://")??false,
+  sameSite:"none",
+  secure: true,
 };
 app.post("/api/jwt",async(req,res)=>{
   const session=await auth.api.getSession({
@@ -35,6 +38,7 @@ app.post("/api/jwt",async(req,res)=>{
     return res.status(401).json({
       message:"Unauthorized",
     });
+  }
   const{email,name}=session.user;
   const token=jwt.sign(
     {email,name},
@@ -91,6 +95,11 @@ app.get("/api/studios/:id",async(req,res)=>{
   const studio=await studios.findOne({
     _id:new ObjectId(req.params.id),
   });
+  if(!ObjectId.isValid(req.params.id)){
+  return res.status(400).json({
+    message:"Invalid studio ID",
+  });
+}
   if(!studio){
     return res.status(404).json({
       message:"Studio not found",
